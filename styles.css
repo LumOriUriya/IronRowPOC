@@ -316,3 +316,4 @@ html[lang="ar"] .dlg h2 { font-size: 30px; }
 .doc .upd { color: var(--ivory-soft); font-size: 15px; margin: 10px 0 28px; }
 .doc ul { list-style: disc; padding-inline-start: 22px; }
 .doc a { text-underline-offset: 3px; }
+html[data-motion="off"] .seq img { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); }
