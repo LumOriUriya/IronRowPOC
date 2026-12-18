@@ -108,7 +108,7 @@
     } else {
       const top = 70;
       if (k === 1) { const lab = clamp(vw * 0.31, 108, 200); ax = 10; aw = vw - lab - 18 - ax; ay = top; ah = vh * 0.5 - top; }
-      else { ax = 12; aw = vw - 24; ay = top; ah = vh * 0.5 - top; }
+      else { ax = 14; aw = vw - 28; ay = top + 10; ah = vh * 0.56 - top - 10; }
     }
     const S = Math.min(aw / sw, ah / sh);              // frame width in CSS px
     const H = S * 9 / 16;
@@ -136,7 +136,7 @@
   let drawn = "";
   function fade(r) {
     // the frame edge melts into the stage colour (the stills carry the same CSS mask)
-    const fx = r.w * 0.1, fy = r.h * 0.08, X = r.x * dpr, Y = r.y * dpr, W = r.w * dpr, H = r.h * dpr;
+    const fx = r.w * 0.13, fy = r.h * 0.085, X = r.x * dpr, Y = r.y * dpr, W = r.w * dpr, H = r.h * dpr;
     const side = (x0, y0, x1, y1, rx, ry, rw, rh) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, F.field); g.addColorStop(1, F.field + "00"); ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh); };
     side(X, 0, X + fx * dpr, 0, X, Y, fx * dpr, H);
     side(X + W, 0, X + W - fx * dpr, 0, X + W - fx * dpr, Y, fx * dpr, H);
@@ -201,11 +201,12 @@
     texts.forEach((p, i) => {
       const b = textBox(i + 1);
       p.style.width = b.width + "px";
-      let fs = kind === "d" ? Math.min(150, vw * 0.085) : Math.min(84, vw * 0.165);
+      let fs = kind === "d" ? Math.min(150, vw * 0.085) : Math.min(96, vw * 0.2);
       p.style.fontSize = fs + "px";
       for (let n = 0; n < 40; n++) {
         const wide = wordsOf[i].some((w) => w.offsetWidth > b.width + 1);
-        if (!wide && p.offsetHeight <= b.maxH) break;
+        const lines = Math.round(p.offsetHeight / (parseFloat(getComputedStyle(p).lineHeight) || fs));
+        if (!wide && p.offsetHeight <= b.maxH && lines <= 3) break;
         fs *= 0.95; p.style.fontSize = fs + "px";
       }
     });
@@ -294,7 +295,7 @@
     if (txt) {
       const ws = wordsOf[txt - 1], n = ws.length, span = txt === 1 ? 0.78 : 0.6;
       const filled = 1 + Math.floor(clamp(p / span) * (n - 1) + 0.001);
-      ws.forEach((w, i) => w.classList.toggle("f", i < filled));
+      ws.forEach((w, i) => w.classList.toggle("fill", i < filled));
     }
     // active dot
     let act = g.t === "hold" ? g.k : (p < 0.5 ? (g.c === "k1" ? 1 : 2) : (g.c === "k1" ? 2 : 3));
