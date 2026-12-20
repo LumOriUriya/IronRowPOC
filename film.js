@@ -132,6 +132,11 @@
     rects = { 1: camFor(1), 2: camFor(2), 3: camFor(3) };
     stills.forEach((im, i) => { const r = rects[i + 1]; im.sizes = Math.round(r.w) + "px"; });
     loops.forEach((v, i) => { const r = rects[i + 1]; Object.assign(v.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); });
+    // phones: the hero film also orbits the finished burger (a wider subject), so its box is centred and wide enough that the whole burger stays on screen
+    if (kind === "m") {
+      const r = rects[1], w = Math.max(r.w, (vw - 28) / 0.64), h = w * 9 / 16;
+      Object.assign(loops[0].style, { left: (vw - w) / 2 + "px", top: Math.max(66, r.y + r.h / 2 - h / 2 - 15) + "px", width: w + "px", height: h + "px" });
+    }
     lastKey = ""; layout(); fitTexts(); placeTexts();
   }
 
