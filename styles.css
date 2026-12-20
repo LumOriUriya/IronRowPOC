@@ -319,3 +319,12 @@ html[lang="ar"] .dlg h2 { font-size: 30px; }
 .doc ul { list-style: disc; padding-inline-start: 22px; }
 .doc a { text-underline-offset: 3px; }
 html[data-motion="off"] .seq img { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); }
+
+/* reduced motion: the hero film waits on its first frame (the poster still above) with a play button; it turns motion on and the film plays */
+.hero-play { display: none; }
+html[data-motion="off"] .seq li[data-k="1"] figure { position: relative; }
+html[data-motion="off"] .hero-play { display: grid; place-items: center; position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #fff; background: rgba(10, 10, 10, .62); color: #fff; cursor: pointer; }
+.hero-play svg { width: 30px; height: 30px; fill: currentColor; margin-inline-start: 4px; }
+html[dir="rtl"] .hero-play svg { margin-inline-start: 0; margin-inline-end: 4px; }
+.hero-play:hover { background: rgba(10, 10, 10, .8); }
+.hero-play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 7px rgba(0, 0, 0, .7); }

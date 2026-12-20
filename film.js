@@ -3,6 +3,10 @@
 // Timeline: hold1, k1, hold2, k2, hold3. One rAF loop; the canvas redraws only when its frame or camera changes.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
+
+  // reduced motion: the play button on the hero's first frame turns motion on, and the hero film plays
+  const heroPlay = document.querySelector(".hero-play"), motionBtn = document.getElementById("motionBtn");
+  if (heroPlay && motionBtn) heroPlay.addEventListener("click", () => { if (html.dataset.motion === "off") motionBtn.click(); });
   const root = document.getElementById("film"), stage = document.getElementById("stage");
   const cv = document.getElementById("frames"), ctx = cv.getContext("2d", { alpha: false });
   const stills = [...root.querySelectorAll(".still")], loops = [...root.querySelectorAll("video.loop")], texts = [...root.querySelectorAll(".stxt")];
@@ -274,7 +278,9 @@
     loopKind = kind;
     loops.forEach((v, i) => {
       v.dataset.ok = "0"; v.classList.remove("on");
-      v.src = `film/loop/h${i + 1}-${kind}.mp4?v=2`;
+      // hold 1 is the hero: the whole burger film (k1 + k2 + the finished burger), plays by itself from load, no scroll needed
+      if (i === 0) { v.poster = `film/loop/hero-${kind}.jpg`; v.src = `film/loop/hero-${kind}.mp4?v=1`; }
+      else v.src = `film/loop/h${i + 1}-${kind}.mp4?v=2`;
       if (i === 0 || v.preload === "auto") v.load();
     });
   }
@@ -282,6 +288,9 @@
     v.addEventListener("playing", () => { v.dataset.ok = "1"; if (+v.dataset.k === liveK) v.classList.add("on"); });
     v.addEventListener("error", () => { v.dataset.ok = "0"; v.classList.remove("on"); });
   });
+  // autoplay refused (data saver, low-power mode): the hero film starts on the first touch, click or key
+  const kick = () => { if (liveK === 1 && loops[0].paused) { const pr = loops[0].play(); if (pr && pr.catch) pr.catch(() => {}); } };
+  ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, kick, { passive: true }));
   function preloadLoops() { loops.forEach((v, i) => { if (i && v.preload !== "auto") { v.preload = "auto"; v.load(); } }); }
   let kickAt = 0;
   function living(on) {
