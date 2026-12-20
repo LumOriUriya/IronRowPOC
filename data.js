@@ -63,7 +63,7 @@ window.MENU = [
 window.FILM = {
   frames: 121,
   k2last: 120,        // hold 3's still is k2 frame 120 (the sharpest of the last three); the scrub ends there
-  seg: { d: [70, 70, 35, 70, 35], m: [60, 55, 30, 55, 30] },
+  seg: { d: [52, 82, 22, 82, 26], m: [46, 64, 20, 64, 24] },  // short holds: most of the scroll is moving footage
   // subject boxes per hold (share of the frame: x0, y0, x1, y1), measured from the stills
   subj: { 1: [0.258, 0.031, 0.742, 0.954], 2: [0.18, 0.126, 0.822, 0.882], 3: [0.202, 0.09, 0.79, 0.881] },
   // callout anchors on b1 (share of the frame), [x at the right edge, x at the left edge, y]

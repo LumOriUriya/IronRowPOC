@@ -1,18 +1,20 @@
 // IRON ROW scroll film: the exploded stack is named layer by layer (leader lines), collapses into the burger (k1), then the camera orbits it (k2).
-// A pinned stage: a frame canvas for the two clips, the stills at the three holds (crossfaded over the exact frame).
+// A pinned stage: a frame canvas for the two clips; each hold plays a living looping video on the frame box (its still underneath is poster and fallback).
 // Timeline: hold1, k1, hold2, k2, hold3. One rAF loop; the canvas redraws only when its frame or camera changes.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
   const cv = document.getElementById("frames"), ctx = cv.getContext("2d", { alpha: false });
-  const stills = [...root.querySelectorAll(".still")], texts = [...root.querySelectorAll(".stxt")];
+  const stills = [...root.querySelectorAll(".still")], loops = [...root.querySelectorAll("video.loop")], texts = [...root.querySelectorAll(".stxt")];
   const leads = document.getElementById("leads"), calls = [...document.querySelectorAll("#calls li")], hint = document.getElementById("hint");
   const N = F.frames, RTL = I.rtl;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   let kind = portrait.matches ? "m" : "d";
   // frames live in sprite atlases: 8 frames per webp (4 x 2), so a clip is 16 requests (GitHub Pages 503s on bursts of tiny files).
   // Atlases are fetched as compressed blobs and decoded off the main thread (createImageBitmap), only ±2 around the playhead.
-  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 1280 }, FH = { d: 1080, m: 720 }, WIN = 2;
+  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 1280 }, FH = { d: 1080, m: 720 };
+  // decode the whole current clip ahead (a wheel notch never waits for a decode); low-memory devices keep a ±4 window
+  const WIN = (navigator.deviceMemory || 8) >= 8 ? NA : 4;
   const blobs = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const bmps = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const pad3 = (n) => String(n).padStart(3, "0");
@@ -55,6 +57,7 @@
     progress(); pump();
   }
   function phase2() {
+    preloadLoops();
     for (let a = 0; a < NA; a++) if (!blobs[kind].k2[a]) queue.push({ k: kind, c: "k2", a });
     pump();
   }
@@ -124,6 +127,7 @@
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     rects = { 1: camFor(1), 2: camFor(2), 3: camFor(3) };
     stills.forEach((im, i) => { const r = rects[i + 1]; im.sizes = Math.round(r.w) + "px"; });
+    loops.forEach((v, i) => { const r = rects[i + 1]; Object.assign(v.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); });
     lastKey = ""; layout(); fitTexts(); placeTexts();
   }
 
@@ -262,8 +266,50 @@
     leads.style.opacity = calls[0].parentNode.style.opacity = (1 - out).toFixed(3);
   }
 
+  // ---------- living holds: a looping video of each hold's scene (hero: AI video loop; holds 2-3: the clip's last 1.75 s ping-ponged, eased) ----------
+  // a hold's loop starts on the frame the scrub arrived at and crossfades in over the canvas; the still stays underneath
+  let liveK = -1, loopKind = "";
+  function loopSrc() {
+    if (loopKind === kind) return;
+    loopKind = kind;
+    loops.forEach((v, i) => {
+      v.dataset.ok = "0"; v.classList.remove("on");
+      v.src = `film/loop/h${i + 1}-${kind}.mp4`;
+      if (i === 0 || v.preload === "auto") v.load();
+    });
+  }
+  loops.forEach((v) => {
+    v.addEventListener("playing", () => { v.dataset.ok = "1"; if (+v.dataset.k === liveK) v.classList.add("on"); });
+    v.addEventListener("error", () => { v.dataset.ok = "0"; v.classList.remove("on"); });
+  });
+  function preloadLoops() { loops.forEach((v, i) => { if (i && v.preload !== "auto") { v.preload = "auto"; v.load(); } }); }
+  let kickAt = 0;
+  function living(on) {
+    if (on === liveK) {
+      // watchdog: a loop the browser refused or paused (media-player limits on phones) gets another play() every 0.7 s
+      const v = loops[on - 1];
+      if (!v) return;
+      if (v.paused && performance.now() - kickAt > 700) { kickAt = performance.now(); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (!v.paused && v.readyState >= 3 && !v.classList.contains("on")) v.classList.add("on");
+      return;
+    }
+    liveK = on;
+    loops.forEach((v, i) => {
+      const k = i + 1;
+      if (k === on) {
+        if (k > 1) try { v.currentTime = 0; } catch (e) {}
+        const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+        if (v.preload !== "auto") v.preload = "auto";
+        if (v.dataset.ok === "1" && v.readyState >= 3) v.classList.add("on");
+      } else {
+        v.classList.remove("on");
+        setTimeout(() => { if (liveK !== k) v.pause(); }, 500);
+      }
+    });
+  }
+
   // ---------- render one scroll position ----------
-  let shown = "", running = false, sy = -1;
+  let shown = "", running = false, sy = -1, lastT = 0;
   function render(pos) {
     const g = segs[pos.i], p = pos.p;
     let on = 0, txt = 0, c = "k1", f = 1, r;
@@ -281,6 +327,7 @@
       stage.classList.toggle("moving", !txt);
       stage.dataset.hold = txt;
     }
+    living(on);
     // the hold's still sits exactly on the frame box
     if (on) { const im = stills[on - 1]; Object.assign(im.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); }
     draw(c, f, r);
@@ -306,20 +353,21 @@
     if (!running) return;
     const target = window.scrollY - top0;
     if (sy < 0 || Math.abs(target - sy) > vh * 1.5) sy = target; // a jump (dot, anchor, End key) lands at once
-    sy += (target - sy) * 0.24;
+    const now = performance.now(), dt = Math.min(64, now - (lastT || now)); lastT = now;
+    sy += (target - sy) * (1 - Math.exp(-dt / 120)); // time-based glide: same feel at 60 and 120 Hz, a wheel notch eases in
     if (Math.abs(target - sy) < 0.5) sy = target;
     render(locate(sy));
     requestAnimationFrame(frame);
   }
-  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
-  function stop() { running = false; }
+  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; lastT = 0; requestAnimationFrame(frame); }
+  function stop() { running = false; liveK = -1; loops.forEach((v) => { v.pause(); v.classList.remove("on"); }); }
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { rootMargin: "200px 0px" }).observe(root);
 
   let inited = false, loaded = document.readyState === "complete";
   function init() {
     if (html.dataset.motion === "off") return;
     inited = true;
-    size(); placeCalls(rects[1]);
+    size(); placeCalls(rects[1]); loopSrc();
     render(locate(window.scrollY - top0));
     if (loaded) { loadStills(); phase1(); }
   }
@@ -329,7 +377,7 @@
     rt = setTimeout(() => {
       if (html.dataset.motion === "off") return;
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; lastKey = ""; if (loaded) phase1(); }
+      if (k !== kind) { kind = k; lastKey = ""; liveK = -1; loopSrc(); if (loaded) phase1(); }
       size(); placeCalls(rects[1]); shown = ""; render(locate(window.scrollY - top0));
     }, 120);
   });
@@ -341,6 +389,7 @@
   window.IRON_FILM = {
     segs: () => segs.map((g) => ({ t: g.t, k: g.k, c: g.c, s: g.s + top0, len: g.len })), drawn: () => drawn,
     stillReady: (k) => { const im = stills[k - 1]; return im.complete && im.naturalWidth > 0 && im.dataset.ready !== "0"; },
+    loopOn: (k) => loops[k - 1].classList.contains("on"), loopTime: (k) => loops[k - 1].currentTime,
     atlases: () => [blobs[kind].k1.filter(Boolean).length, blobs[kind].k2.filter(Boolean).length],
     rects: () => rects, calls: () => callGeo, subj: (k) => { const r = rects[k], s = F.subj[k]; return { x: r.x + s[0] * r.w, y: r.y + s[1] * r.h, w: (s[2] - s[0]) * r.w, h: (s[3] - s[1]) * r.h }; },
   };
