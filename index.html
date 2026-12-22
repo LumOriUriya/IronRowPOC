@@ -28,10 +28,10 @@
       document.head.appendChild(k);
     })();
   </script>
-  <link rel="preload" as="image" href="img/b1-1920.webp" imagesrcset="img/b1-1920.webp 1920w, img/b1-3840.webp 3840w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="v/hero-d.jpg" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261218c" />
-  <link rel="stylesheet" href="styles.css?v=20261220v" />
+  <link rel="stylesheet" href="styles.css?v=20261222p" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -54,17 +54,14 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- THE FILM: the exploded stack, named layer by layer, collapses into the burger; then the camera orbits it -->
+    <!-- THE FILM: three chapters in normal flow, each a plain looping video with its headline (no scroll-linked frames) -->
     <section class="film" id="film" aria-labelledby="h1">
-      <div class="stage" id="stage">
+      <div class="stage ch" id="ch1" data-k="1">
         <div class="vis" aria-hidden="true">
-          <canvas class="frames" id="frames"></canvas>
-          <img class="still on" data-k="1" src="img/b1-1920.webp" srcset="img/b1-1920.webp 1920w, img/b1-3840.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async" width="3840" height="2160" />
-          <img class="still" data-k="2" alt="" decoding="async" width="3840" height="2160" />
-          <img class="still" data-k="3" alt="" decoding="async" width="1920" height="1080" />
-          <video class="loop" data-k="1" muted playsinline loop autoplay preload="auto" disablepictureinpicture tabindex="-1"></video>
-          <video class="loop" data-k="2" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1"></video>
-          <video class="loop" data-k="3" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1"></video>
+          <video class="loop on" data-k="1" muted loop playsinline autoplay preload="auto" poster="v/hero-d.jpg" disablepictureinpicture tabindex="-1" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" src="v/hero-m.mp4" type="video/mp4" />
+            <source src="v/hero-d.mp4" type="video/mp4" />
+          </video>
           <svg class="leads" id="leads"></svg>
           <ul class="calls" id="calls">
             <li data-i="0"><b data-t="c1"></b><span data-t="c1d"></span></li>
@@ -73,21 +70,35 @@
             <li data-i="3"><b data-t="c4"></b><span data-t="c4d"></span></li>
             <li data-i="4"><b data-t="c5"></b><span data-t="c5d"></span></li>
           </ul>
-          <div class="texts">
-            <p class="stxt on" data-k="1" data-t="s1"></p>
-            <p class="stxt" data-k="2" data-t="s2"></p>
-            <p class="stxt" data-k="3" data-t="s3"></p>
-          </div>
+          <div class="texts"><p class="stxt on" data-k="1" data-t="s1"></p></div>
           <p class="hint" id="hint" data-t="hint"></p>
           <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
         </div>
-        <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Film chapters"><ol></ol></nav>
+        <button class="hero-play" type="button" data-ta="aria-label:motionOn" aria-label="Play motion"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
       </div>
+      <div class="stage ch" id="ch2" data-k="2">
+        <div class="vis" aria-hidden="true">
+          <video class="loop on" data-k="2" muted loop playsinline preload="none" poster="v/h2-d.jpg" disablepictureinpicture tabindex="-1" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" src="v/h2-m.mp4" type="video/mp4" />
+            <source src="v/h2-d.mp4" type="video/mp4" />
+          </video>
+          <div class="texts"><p class="stxt on" data-k="2" data-t="s2"></p></div>
+        </div>
+      </div>
+      <div class="stage ch" id="ch3" data-k="3">
+        <div class="vis" aria-hidden="true">
+          <video class="loop on" data-k="3" muted loop playsinline preload="none" poster="v/h3-d.jpg" disablepictureinpicture tabindex="-1" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" src="v/h3-m.mp4" type="video/mp4" />
+            <source src="v/h3-d.mp4" type="video/mp4" />
+          </video>
+          <div class="texts"><p class="stxt on" data-k="3" data-t="s3"></p></div>
+        </div>
+      </div>
+      <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Film chapters"><ol></ol></nav>
 
-      <!-- the same three chapters as text (screen readers; and the visible sequence when motion is off) -->
+      <!-- the same three chapters as text (screen readers) -->
       <ol class="seq" id="seq">
-        <li data-k="1"><figure><button class="hero-play" type="button" data-ta="aria-label:motionOn" aria-label="Play motion"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></button><img src="img/b1-1920.webp" srcset="img/b1-1920.webp 1920w, img/b1-3840.webp 3840w" sizes="100vw" data-ta="alt:a1" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></figure>
-          <div class="seq-t"><h1 id="h1" data-t="s1"></h1>
+        <li data-k="1"><div class="seq-t"><h1 id="h1" data-t="s1"></h1>
             <ul class="seq-calls">
               <li><b data-t="c1"></b> <span data-t="c1d"></span></li>
               <li><b data-t="c2"></b> <span data-t="c2d"></span></li>
@@ -95,10 +106,8 @@
               <li><b data-t="c4"></b> <span data-t="c4d"></span></li>
               <li><b data-t="c5"></b> <span data-t="c5d"></span></li>
             </ul></div></li>
-        <li data-k="2"><figure><img src="img/b2-1920.webp" srcset="img/b2-1920.webp 1920w, img/b2-3840.webp 3840w" sizes="100vw" data-ta="alt:a2" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></figure>
-          <div class="seq-t"><h2 data-t="s2"></h2></div></li>
-        <li data-k="3"><figure><img src="img/b3-1920.webp" sizes="100vw" data-ta="alt:a3" alt="" loading="lazy" decoding="async" width="1920" height="1080" /></figure>
-          <div class="seq-t"><h2 data-t="s3"></h2></div></li>
+        <li data-k="2"><div class="seq-t"><h2 data-t="s2"></h2></div></li>
+        <li data-k="3"><div class="seq-t"><h2 data-t="s3"></h2></div></li>
       </ol>
     </section>
 
@@ -248,9 +257,9 @@
     </form>
   </dialog>
 
-  <script src="data.js?v=20261220v"></script>
+  <script src="data.js?v=20261222p"></script>
   <script src="i18n.js?v=20261218c"></script>
   <script src="app.js?v=20261218c"></script>
-  <script src="film.js?v=20261220k"></script>
+  <script src="film.js?v=20261222p"></script>
 </body>
 </html>

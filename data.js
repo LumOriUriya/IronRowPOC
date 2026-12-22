@@ -56,14 +56,9 @@ window.MENU = [
     line: L("Dark chocolate, malted milk", "שוקולד מריר, חלב מאלט", "Тёмный шоколад, солодовое молоко", "شوكولاتة داكنة، حليب بالشعير") },
 ];
 
-// Scroll film. Clips: 121 frames each (24 fps). film/d = 1920x1080, film/m = 1280x720 (whole frame; the phone camera crops on the canvas).
-// Timeline in vh of scroll. Section height 380vh desktop / 330vh phone; the scroll range is height - 100vh:
-//   hold1 (callouts draw on), k1 (the layers stack), hold2, k2 (orbit + drip), hold3.
-// k1 starts on b1 and ends on b2; k2 starts on b2 (measured with cv2 ECC: offsets under 0.1%), so stills and frames share one box.
+// The film: three chapters, each a plain looping video in v/ (hero = the whole burger film, then two living loops).
+// Videos are 16:9; the layout places each video box from its subject box, so the headline and the named layers sit beside it.
 window.FILM = {
-  frames: 121,
-  k2last: 120,        // hold 3's still is k2 frame 120 (the sharpest of the last three); the scrub ends there
-  seg: { d: [52, 82, 22, 82, 26], m: [46, 64, 20, 64, 24] },  // short holds: most of the scroll is moving footage
   // subject boxes per hold (share of the frame: x0, y0, x1, y1), measured from the stills
   subj: { 1: [0.258, 0.031, 0.742, 0.954], 2: [0.18, 0.126, 0.822, 0.882], 3: [0.202, 0.09, 0.79, 0.881] },
   // callout anchors on b1 (share of the frame), [x at the right edge, x at the left edge, y]
@@ -74,5 +69,4 @@ window.FILM = {
     { k: "c4", pts: [[0.703, 0.3, 0.752]] },
     { k: "c5", pts: [[0.69, 0.31, 0.86]] },
   ],
-  field: "#050409",   // the stills' own near-black, so the frame edge melts into the stage
 };

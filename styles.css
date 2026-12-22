@@ -88,49 +88,50 @@ select.lang option { color: var(--black); background: #fff; }
 }
 @media (max-width: 400px) { .hdr-cta { display: none !important; } }
 
-/* ---------- the film ---------- */
-.film { position: relative; height: 380vh; background: var(--field); }
-@media (max-aspect-ratio: 1/1) { .film { height: 330vh; } }
-.stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--field); }
-.vis, .frames { position: absolute; inset: 0; width: 100%; height: 100%; }
-.frames { display: block; }
-/* a still sits exactly on the frame box; its edge melts into the stage like the canvas frame (same 10% / 8% fade) */
-/* .loop: each hold's living looping video, on the same box and edge mask as its still (the still stays as poster and fallback) */
-.still, .loop { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; opacity: 0; transition: opacity .2s ease-out; pointer-events: none;
+/* ---------- the film: three chapters in normal flow, each a plain looping video ---------- */
+.film { position: relative; background: var(--field); }
+.stage { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: var(--field); }
+.vis { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the video box melts into the stage colour at its edges */
+.loop { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; object-fit: cover; pointer-events: none; background: var(--field);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 13%, #000 87%, transparent), linear-gradient(to bottom, transparent, #000 8.5%, #000 91.5%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 13%, #000 87%, transparent), linear-gradient(to bottom, transparent, #000 8.5%, #000 91.5%, transparent); mask-composite: intersect; }
-.still.on, .loop.on { opacity: 1; }
-.loop { object-fit: cover; transition-duration: .45s; }
 
-/* leader lines: thick cheddar, drawn on one by one */
+/* leader lines: thick cheddar, drawn on one by one when the hero comes into view */
 .leads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.leads path { fill: none; stroke: var(--ched); stroke-width: 2px; stroke-linecap: square; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.leads circle { fill: var(--ched); opacity: 0; }
+.leads path { fill: none; stroke: var(--ched); stroke-width: 2px; stroke-linecap: square; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s var(--ease) calc(.6s + var(--i) * .28s); }
+.ch.in .leads path { stroke-dashoffset: 0; }
+.leads circle { fill: var(--ched); opacity: 0; transition: opacity .2s calc(.6s + var(--i) * .28s); }
+.ch.in .leads circle { opacity: 1; }
 .calls { position: absolute; inset: 0; pointer-events: none; }
-.calls li { position: absolute; display: flex; flex-direction: column; gap: 2px; opacity: 0; }
+.calls li { position: absolute; display: flex; flex-direction: column; gap: 2px; opacity: 0; transform: translateX(-8px); transition: opacity .35s var(--ease) calc(.95s + var(--i) * .28s), transform .35s var(--ease) calc(.95s + var(--i) * .28s); }
+html[dir="rtl"] .calls li { transform: translateX(8px); }
+.ch.in .calls li { opacity: 1; transform: none; }
 .calls b { font-family: var(--disp); font-weight: var(--disp-w); text-transform: var(--caps); font-size: clamp(22px, 1.9vw, 34px); line-height: 1.02; letter-spacing: .01em; color: var(--ivory); }
 .calls span { font-size: 14px; line-height: 1.35; color: var(--ched); font-weight: 600; }
 html[lang="ar"] .calls b { line-height: 1.4; font-size: clamp(18px, 1.5vw, 26px); }
 html[lang="he"] .calls b { font-size: clamp(22px, 1.8vw, 32px); }
 html[dir="rtl"] .calls li { text-align: right; }
+/* phones: the named layers as a two-column list under the hero film (the leader lines need a label column beside it, so they are desktop only) */
+.calls.grid { inset: auto 0 auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding-inline: 20px; }
+.calls.grid li { position: static; border-inline-start: 2px solid var(--ched); padding-inline-start: 8px; }
 
 /* the hold headline: huge, condensed, heavy; the words fill one by one */
 .texts { position: absolute; inset: 0; pointer-events: none; }
-.stxt { position: absolute; bottom: 12vh; font-family: var(--disp); font-weight: var(--disp-w); text-transform: var(--caps); letter-spacing: var(--track); line-height: var(--lh-disp); color: var(--ivory); text-wrap: balance;
-  opacity: 0; transform: translateY(8px); visibility: hidden; transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s; }
-.stxt.on { opacity: 1; transform: none; visibility: visible; transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.stxt .w { color: transparent; -webkit-text-stroke: 1.5px var(--ivory); transition: color .25s var(--ease); }
-.stxt .w.fill { color: var(--ivory); }
+.stxt { position: absolute; bottom: 12vh; font-family: var(--disp); font-weight: var(--disp-w); text-transform: var(--caps); letter-spacing: var(--track); line-height: var(--lh-disp); color: var(--ivory); text-wrap: balance; }
+.stxt .w { color: transparent; -webkit-text-stroke: 1.5px var(--ivory); transition: color .3s var(--ease) calc(.3s + var(--i) * .22s); }
+.ch.in .stxt .w { color: var(--ivory); }
 /* Arabic outlines break at the joins: an unfilled word is a dim ivory instead */
 html[lang="ar"] .stxt .w { -webkit-text-stroke: 0; color: rgba(245, 239, 228, .34); }
-html[lang="ar"] .stxt .w.fill { color: var(--ivory); }
+html[lang="ar"] .ch.in .stxt .w { color: var(--ivory); }
 .hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: var(--ivory-soft); padding-bottom: 26px; }
 .hint::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 18px; background: var(--ched); animation: drip 1.6s var(--ease) infinite; }
 @keyframes drip { 0% { transform: translateY(-6px) scaleY(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(4px) scaleY(1); opacity: 0; } }
 html[data-motion="off"] .hint::after { animation: none; }
 
 /* chapter dots: vertical, inline end */
-.dots { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); }
+.dots { position: fixed; z-index: 5; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
+.dots.show { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
 .dots ol { display: flex; flex-direction: column; gap: 4px; }
 .dots button { display: block; width: 30px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
 .dots button::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; border: 2px solid rgba(245, 239, 228, .8); transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); }
@@ -155,23 +156,9 @@ html[data-motion="off"] .hint::after { animation: none; }
   .hint { display: none; }
 }
 
-/* the three chapters as text: screen readers only while the film runs; the visible sequence when motion is off */
+/* the three chapters as text: screen readers only */
 .seq { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.seq figure { display: none; }
 .seq h1, .seq h2 { font-size: inherit; }
-html[data-motion="off"] .film { height: auto; padding-top: 72px; }
-html[data-motion="off"] .stage { display: none; }
-html[data-motion="off"] .seq { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
-html[data-motion="off"] .seq figure { display: block; }
-html[data-motion="off"] .seq li[data-k] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 24px var(--gut); padding: 40px var(--side); }
-html[data-motion="off"] .seq img { width: 100%; }
-html[data-motion="off"] .seq h1, html[data-motion="off"] .seq h2 { font-family: var(--disp); font-weight: var(--disp-w); text-transform: var(--caps); line-height: var(--lh-disp); font-size: clamp(44px, 6vw, 104px); text-wrap: balance; }
-html[data-motion="off"] .seq-t { order: -1; }
-html[data-motion="off"] .seq-calls { margin-top: 24px; display: grid; gap: 8px; }
-html[data-motion="off"] .seq-calls li { border-inline-start: 3px solid var(--ched); padding-inline-start: 12px; }
-html[data-motion="off"] .seq-calls b { font-family: var(--disp); font-weight: var(--disp-w); text-transform: var(--caps); font-size: 22px; }
-html[data-motion="off"] .seq-calls span { color: var(--ched); }
-@media (max-width: 760px) { html[data-motion="off"] .seq li[data-k] { grid-template-columns: 1fr; padding-block: 28px; } html[data-motion="off"] .seq-t { order: 1; } }
 
 /* ---------- menu: a big type list ---------- */
 .menu { padding-block: var(--rhythm); background: var(--black); }
@@ -318,11 +305,10 @@ html[lang="ar"] .dlg h2 { font-size: 30px; }
 .doc .upd { color: var(--ivory-soft); font-size: 15px; margin: 10px 0 28px; }
 .doc ul { list-style: disc; padding-inline-start: 22px; }
 .doc a { text-underline-offset: 3px; }
-html[data-motion="off"] .seq img { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 70%, transparent 100%); }
 
-/* reduced motion: the hero film waits on its first frame (the poster still above) with a play button; it turns motion on and the film plays */
+/* reduced motion: every video waits on its poster; the hero has a play button that turns motion on and the film plays */
+html[data-motion="off"] .stxt .w, html[data-motion="off"] .calls li, html[data-motion="off"] .leads path, html[data-motion="off"] .leads circle { transition: none; }
 .hero-play { display: none; }
-html[data-motion="off"] .seq li[data-k="1"] figure { position: relative; }
 html[data-motion="off"] .hero-play { display: grid; place-items: center; position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #fff; background: rgba(10, 10, 10, .62); color: #fff; cursor: pointer; }
 .hero-play svg { width: 30px; height: 30px; fill: currentColor; margin-inline-start: 4px; }
 html[dir="rtl"] .hero-play svg { margin-inline-start: 0; margin-inline-end: 4px; }
