@@ -14,7 +14,13 @@
   // reduced motion / motion switch off: no autoplay, the poster shows; the hero's play button turns motion on
   const heroPlay = root.querySelector(".hero-play"), motionBtn = document.getElementById("motionBtn");
   if (heroPlay && motionBtn) heroPlay.addEventListener("click", () => { if (!motionOK()) motionBtn.click(); });
-  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // a video starts only once it can play on (until then its poster shows), so it never starts and then stalls
+  const play = (v) => {
+    if (v.readyState >= 3) { const p = v.play(); if (p && p.catch) p.catch(() => {}); return; }
+    if (v.dataset.wait) return;
+    v.dataset.wait = "1";
+    v.addEventListener("canplay", () => { delete v.dataset.wait; if (seen.has(v) && motionOK()) play(v); }, { once: true });
+  };
   if (!motionOK()) vids.forEach((v) => { v.autoplay = false; v.pause(); });
 
   // ---------- video loading and playback: one shared observer preloads a screen ahead, a second plays on entry and pauses on exit ----------
