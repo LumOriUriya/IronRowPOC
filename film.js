@@ -18,23 +18,23 @@
   if (!motionOK()) vids.forEach((v) => { v.autoplay = false; v.pause(); });
 
   // ---------- video loading and playback: one shared observer preloads a screen ahead, a second plays on entry and pauses on exit ----------
+  // preload once (load() would abort a play() already asked for, so play always comes after it)
+  const prep = (v) => { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } };
   const near = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting || !motionOK()) return;
-    const v = e.target;
-    if (v.preload !== "auto") { v.preload = "auto"; v.load(); }
-    near.unobserve(v);
+    prep(e.target); near.unobserve(e.target);
   }), { rootMargin: "100% 0px" });
   const seen = new Set();
   const vis = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
-    if (e.isIntersecting) { seen.add(v); if (motionOK()) play(v); } else { seen.delete(v); v.pause(); }
+    if (e.isIntersecting) { seen.add(v); if (motionOK()) { prep(v); play(v); } } else { seen.delete(v); v.pause(); }
   }), { threshold: 0.01 });
   vids.forEach((v, i) => { if (i) near.observe(v); vis.observe(v); });
   // autoplay refused (data saver, low-power mode): the hero starts on the first touch, click or key
   const kick = () => { if (motionOK() && seen.has(vids[0]) && vids[0].paused) play(vids[0]); };
   ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, kick, { passive: true }));
   document.addEventListener("motionchange", () => {
-    if (motionOK()) seen.forEach(play); else vids.forEach((v) => v.pause());
+    if (motionOK()) seen.forEach((v) => { prep(v); play(v); }); else vids.forEach((v) => v.pause());
     reveal();
   });
 
