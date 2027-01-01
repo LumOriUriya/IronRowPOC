@@ -1,4 +1,4 @@
-// IRON ROW: a fictional smash-burger bar (Lumou sector demo: burger). No address, no phone number.
+// IRON ROW: a fictional smash-burger bar (Lumgate sector demo: burger). No address, no phone number.
 // "LumOU DB" (Supabase). The anon key is public by design; RLS lets anon read available menu rows and insert orders only.
 window.DB = {
   url: "https://hjlxuihsfsmnypzvrpwr.supabase.co",
