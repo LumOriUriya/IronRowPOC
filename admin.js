@@ -1,7 +1,7 @@
 // IRON ROW admin: Google sign-in (LumGateUriya or LumOriUriya only); edit the menu (ironrow.menu); read and mark orders (ironrow.orders).
 (function () {
   const ADMIN_EMAIL = "lumgateuriya@gmail.com";
-  const ADMINS = [ADMIN_EMAIL, "lumoriuriya@gmail.com"];
+  const ADMINS = [ADMIN_EMAIL];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   if (!window.supabase) { $("loginView").hidden = false; $("loginMsg").textContent = "לא ניתן לטעון את רכיב ההתחברות. נסו לרענן."; return; }
